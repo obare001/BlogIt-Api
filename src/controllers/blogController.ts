@@ -59,6 +59,7 @@ export const getAllBlogs = async (req: AuthRequest, res: Response) => {
 export const getBlogById = async (req: AuthRequest, res: Response) => {
   try {
     const { blogId } = req.params;
+    if (!blogId) return res.status(400).json({ message: "Blog ID is required" });
 
     const blog = await prisma.blog.findFirst({
       where: { id: blogId, isDeleted: false },
@@ -91,6 +92,7 @@ export const getBlogById = async (req: AuthRequest, res: Response) => {
 export const updateBlog = async (req: AuthRequest, res: Response) => {
   try {
     const { blogId } = req.params;
+    if (!blogId) return res.status(400).json({ message: "Blog ID is required" });
     const { title, synopsis, featuredImageUrl, content } = req.body;
 
     if (!req.userId) return res.status(401).json({ message: "Unauthorized" });
@@ -119,6 +121,7 @@ export const updateBlog = async (req: AuthRequest, res: Response) => {
 export const trashBlog = async (req: AuthRequest, res: Response) => {
   try {
     const { blogId } = req.params;
+    if (!blogId) return res.status(400).json({ message: "Blog ID is required" });
     if (!req.userId) return res.status(401).json({ message: "Unauthorized" });
 
     const blog = await prisma.blog.findUnique({ where: { id: blogId } });
@@ -140,6 +143,7 @@ export const trashBlog = async (req: AuthRequest, res: Response) => {
 export const restoreBlog = async (req: AuthRequest, res: Response) => {
   try {
     const { blogId } = req.params;
+    if (!blogId) return res.status(400).json({ message: "Blog ID is required" });
     if (!req.userId) return res.status(401).json({ message: "Unauthorized" });
 
     const blog = await prisma.blog.findUnique({ where: { id: blogId } });
@@ -161,6 +165,7 @@ export const restoreBlog = async (req: AuthRequest, res: Response) => {
 export const deleteBlog = async (req: AuthRequest, res: Response) => {
   try {
     const { blogId } = req.params;
+    if (!blogId) return res.status(400).json({ message: "Blog ID is required" });
     if (!req.userId) return res.status(401).json({ message: "Unauthorized" });
 
     const blog = await prisma.blog.findUnique({ where: { id: blogId } });
