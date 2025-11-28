@@ -3,7 +3,7 @@ import type { Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import prisma from "../prisma.js";
 import type { AuthRequest } from '../middleware/authMIddleware.js';
-const JWT_SECRET = process.env.JWT_SECRET || '@342342ttdagvc rtytedfewvcwxftxcsjaygsx ervtcwf7t6y34t5';
+const SECRET = process.env.JWT_SECRET
 
 export const register = async (req: Request, res: Response) => {
   try {
@@ -48,6 +48,26 @@ export const register = async (req: Request, res: Response) => {
   }
 };
 
+export const getAllUsers = async (req: Request, res: Response) => {
+  try {
+    const users = await prisma.user.findMany({
+      where: { isDeleted: false },
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        username: true,
+        emailAddress: true,
+        dateJoined: true,
+      },
+    });
+    return res.json({ users });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+}
+
 
 export const login = async (req: Request, res: Response) => {
   try {
@@ -84,7 +104,7 @@ export const login = async (req: Request, res: Response) => {
         username: user.username,
         emailAddress: user.emailAddress,
       },
-      JWT_SECRET,
+      SECRET as string,
       { expiresIn: "1d" }
     );
 
@@ -95,13 +115,7 @@ export const login = async (req: Request, res: Response) => {
     });
     return res.json({
       message: "Login successful",
-      user: {
-        id: user.id,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        username: user.username,
-        emailAddress: user.emailAddress,
-      },
+      token: token
     });
   } catch (err) {
     console.error(err);

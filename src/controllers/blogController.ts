@@ -6,7 +6,6 @@ import prisma from "../prisma.js";
 export const createBlog = async (req: AuthRequest, res: Response) => {
   try {
     const { title, synopsis, featuredImageUrl, content } = req.body;
-
     if (!req.userId) return res.status(401).json({ message: "Unauthorized" });
     if (!title) return res.status(400).json({ message: "Title is required" });
     if (!synopsis) return res.status(400).json({ message: "Synopsis is required" });

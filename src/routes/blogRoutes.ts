@@ -12,8 +12,8 @@ import { authenticateToken } from "../middleware/authMIddleware.js";
 
 const router = express.Router();
 
-router.post("/", authenticateToken, createBlog);
-router.get("/", authenticateToken, getAllBlogs);
+router.post("/create", authenticateToken, createBlog);
+router.get("/get-all", authenticateToken, getAllBlogs);
 router.get("/:blogId", authenticateToken, getBlogById);
 router.patch("/:blogId", authenticateToken, updateBlog);
 router.patch("/trash/:blogId", authenticateToken, trashBlog);
