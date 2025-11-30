@@ -5,17 +5,20 @@ import prisma from "../prisma.js";
 
 export const createBlog = async (req: AuthRequest, res: Response) => {
   try {
-    const { title, synopsis, featuredImageUrl, content } = req.body;
+    const { title, synopsis, content } = req.body;
     if (!req.userId) return res.status(401).json({ message: "Unauthorized" });
     if (!title) return res.status(400).json({ message: "Title is required" });
     if (!synopsis) return res.status(400).json({ message: "Synopsis is required" });
     if (!content) return res.status(400).json({ message: "Content is required" });
+    console.log("Request body:", req.body);
+    const imageUrl = req.file ? req.file.path : null;
+    console.log("Uploaded image URL:", imageUrl);
 
     const newBlog = await prisma.blog.create({
       data: {
         title,
         synopsis,
-        featuredImageUrl,
+        featuredImageUrl: imageUrl,
         content,
         authorId: req.userId,
       },
@@ -134,6 +137,16 @@ export const trashBlog = async (req: AuthRequest, res: Response) => {
 
     return res.json({ message: "Blog moved to trash" });
   } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+export const getTrashedBlogs = async (req: AuthRequest, res: Response) => {
+   try {
+    const blogs = await prisma.blog.findMany({ where: { isDeleted: true } });
+    return res.json({ blogs });
+   } catch (err) {
     console.error(err);
     return res.status(500).json({ message: "Internal server error" });
   }

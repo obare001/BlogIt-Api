@@ -9,7 +9,7 @@ export interface AuthRequest extends Request {
 
 export const authenticateToken = (req: AuthRequest, res: Response, next: NextFunction) => {
   const token = req.cookies?.authToken || req.headers.authorization?.split(" ")[1];
-  console.log("Authenticating token:", token);
+  // console.log("Authenticating token:", token);
 
   if (!token) return res.status(401).json({ message: "Unauthorized" });
 

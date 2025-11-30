@@ -7,17 +7,20 @@ import {
   trashBlog,
   restoreBlog,
   deleteBlog,
+  getTrashedBlogs
 } from "../controllers/blogController.js";
 import { authenticateToken } from "../middleware/authMIddleware.js";
+import { upload } from "../middleware/upload.js";
 
 const router = express.Router();
 
-router.post("/create", authenticateToken, createBlog);
+router.post("/create", authenticateToken, upload.single("featuredImageUrl"), createBlog);
 router.get("/get-all", authenticateToken, getAllBlogs);
 router.get("/:blogId", authenticateToken, getBlogById);
-router.patch("/:blogId", authenticateToken, updateBlog);
+router.patch("/update/:blogId", authenticateToken, updateBlog);
 router.patch("/trash/:blogId", authenticateToken, trashBlog);
-router.patch("/restore/:blogId", authenticateToken, restoreBlog);
-router.delete("/:blogId", authenticateToken, deleteBlog);
+router.get("/trash/get-all", authenticateToken, getTrashedBlogs);
+router.patch("/trash/restore/:blogId", authenticateToken, restoreBlog);
+router.delete("/delete/:blogId", authenticateToken, deleteBlog);
 
 export default router;
